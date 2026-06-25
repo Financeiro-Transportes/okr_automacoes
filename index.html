@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OKRs de Automações – Ciclo 2026.1</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --azul:#2659a5;--azul2:#1a3f7a;--lima:#d7d900;--lima2:#b5b800;
+  --offwhite:#f5f0e8;--branco:#fff;--cinza:#f1f5f9;--borda:#e2e8f0;
+  --texto:#1e293b;--sub:#64748b;--verde:#16a34a;--am:#d97706;--vm:#dc2626;
+}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#eef0f4;color:var(--texto);font-size:14px}
+
+/* HEADER */
+.hdr{background:var(--azul);border-bottom:4px solid var(--lima);position:sticky;top:0;z-index:200;box-shadow:0 2px 12px rgba(0,0,0,.2)}
+.hdr-top{display:flex;align-items:center;justify-content:space-between;padding:11px 24px}
+.hdr-left{display:flex;align-items:center;gap:12px}
+.dots{display:flex;gap:5px}.dots span{width:8px;height:8px;border-radius:50%;background:var(--lima)}
+.logo{font-size:19px;font-weight:900;color:#fff;letter-spacing:-.5px}
+.hpill{background:var(--lima);color:var(--azul2);font-size:11px;font-weight:800;padding:3px 11px;border-radius:20px;letter-spacing:.3px}
+.hdr-right{display:flex;gap:7px}
+.btn{padding:7px 14px;border-radius:7px;border:none;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:4px;transition:all .15s;font-family:inherit}
+.btn-save{background:var(--lima);color:var(--azul2)}.btn-save:hover{background:var(--lima2)}
+.btn-ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.35)}.btn-ghost:hover{background:rgba(255,255,255,.1)}
+.btn-sm{background:var(--cinza);border:none;border-radius:6px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;color:var(--sub);transition:all .15s;font-family:inherit}
+.btn-sm:hover{background:var(--azul);color:#fff}
+
+/* NAV */
+.nav{display:flex;background:var(--azul2);padding:0 16px;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.ntab{background:none;border:none;color:rgba(255,255,255,.5);padding:9px 14px;font-size:11px;font-weight:700;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;transition:all .15s;font-family:inherit}
+.ntab:hover{color:rgba(255,255,255,.85)}
+.ntab.on{color:var(--lima);border-bottom-color:var(--lima)}
+
+/* MAIN */
+.main{max-width:1200px;margin:0 auto;padding:22px 18px}
+.pg{display:none}.pg.on{display:block}
+
+/* CARD */
+.card{background:#fff;border-radius:12px;border:1px solid var(--borda);overflow:hidden;margin-bottom:18px}
+.card-hdr{background:var(--azul);color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.card-hdr h2{font-size:13px;font-weight:800}
+.card-pill{background:var(--lima);color:var(--azul2);font-size:11px;font-weight:800;padding:3px 10px;border-radius:20px}
+.card-body{padding:16px}
+
+/* STATS */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+@media(max-width:680px){.stat-grid{grid-template-columns:repeat(2,1fr)}}
+.stat-card{background:#fff;border-radius:10px;border:1px solid var(--borda);padding:13px 15px}
+.stat-lbl{font-size:10px;font-weight:800;color:var(--sub);text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px}
+.stat-val{font-size:24px;font-weight:900;color:var(--azul);line-height:1}
+.stat-sub{font-size:11px;color:var(--sub);margin-top:3px}
+
+/* TIMELINE */
+.tl-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+@media(max-width:780px){.tl-grid{grid-template-columns:repeat(3,1fr)}}
+.tl-col{background:#fff;border-radius:9px;border:1px solid var(--borda);overflow:hidden}
+.tl-mes{background:var(--azul);color:#fff;font-size:10px;font-weight:800;padding:6px 8px;text-align:center;letter-spacing:.3px}
+.tl-item{padding:7px 9px;border-bottom:1px solid var(--cinza);font-size:11px}
+.tl-item:last-child{border-bottom:none}
+.tl-nome{font-weight:700;color:var(--azul);margin-bottom:3px;line-height:1.3;font-size:11px}
+.tl-tag{display:inline-block;padding:2px 6px;border-radius:8px;font-size:9px;font-weight:800;margin-right:2px;margin-bottom:2px}
+.tag-gocase{background:#dbeafe;color:#1e40af}
+.tag-gobeaute{background:#fce7f3;color:#9d174d}
+.tag-gogroup{background:#dcfce7;color:#166534}
+.tag-area{background:#f3e8ff;color:#6b21a8}
+.tl-saving{font-size:10px;color:var(--verde);font-weight:800;margin-top:3px}
+.tl-empty{color:#bbb;font-size:11px;text-align:center;padding:14px 8px}
+
+/* OBS KELLY */
+.obs-box{background:#fff8e1;border:1.5px solid var(--lima);border-radius:10px;padding:13px 15px;margin-bottom:18px}
+.obs-lbl{font-size:10px;font-weight:800;color:#92400e;text-transform:uppercase;letter-spacing:.4px;margin-bottom:7px;display:flex;align-items:center;gap:5px}
+.obs-box textarea{width:100%;border:1.5px solid var(--lima);border-radius:7px;padding:7px 9px;font-size:12px;font-family:inherit;resize:vertical;min-height:52px;background:#fffde7;color:var(--texto)}
+.obs-box textarea:focus{outline:none;border-color:var(--azul)}
+
+/* PROJETO HEADER */
+.proj-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px;gap:12px;flex-wrap:wrap}
+.kr-badge{display:inline-block;background:var(--azul);color:#fff;font-size:10px;font-weight:800;padding:3px 10px;border-radius:20px;margin-bottom:5px}
+.proj-title{font-size:17px;font-weight:900;color:var(--texto);margin-bottom:3px}
+.proj-sub{font-size:12px;color:var(--sub)}
+.proj-acum{text-align:right;min-width:160px}
+.proj-acum-lbl{font-size:10px;color:var(--sub);font-weight:700;text-transform:uppercase;letter-spacing:.3px;margin-bottom:2px}
+.proj-acum-val{font-size:26px;font-weight:900;color:var(--verde);line-height:1}
+.proj-acum-sub{font-size:11px;color:var(--sub);margin-top:2px}
+
+/* TWO COL */
+.two-col{display:grid;grid-template-columns:280px 1fr;gap:16px}
+@media(max-width:820px){.two-col{grid-template-columns:1fr}}
+
+/* CONTEXTO */
+.ctx{background:var(--offwhite);border-radius:11px;border:1px solid #e0ddd6;padding:16px;display:flex;flex-direction:column;gap:12px}
+.ctx-head{font-size:10px;font-weight:800;color:var(--azul);text-transform:uppercase;letter-spacing:.5px;padding-bottom:8px;border-bottom:2px solid var(--lima)}
+.fld label{display:block;font-size:10px;font-weight:800;color:var(--sub);text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px}
+.fld input,.fld textarea,.fld select{width:100%;padding:6px 9px;border-radius:6px;border:1.5px solid var(--borda);font-size:12px;font-family:inherit;color:var(--texto);background:#fff;resize:vertical;transition:border .15s}
+.fld input:focus,.fld textarea:focus,.fld select:focus{outline:none;border-color:var(--azul)}
+.fld-static{font-size:13px;font-weight:700;color:var(--azul);background:rgba(38,89,165,.08);padding:6px 9px;border-radius:6px}
+.calc-result{background:#f0fdf4;border:1.5px solid #86efac;border-radius:6px;padding:7px 10px;font-size:13px;font-weight:800;color:var(--verde);text-align:center}
+
+/* FOTO */
+.foto-box{border:2px dashed var(--borda);border-radius:9px;min-height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;overflow:hidden;transition:all .15s;gap:5px}
+.foto-box:hover{border-color:var(--azul);background:rgba(38,89,165,.04)}
+.foto-box input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.foto-box img,.foto-box video{width:100%;border-radius:7px;object-fit:cover;max-height:140px}
+.foto-ph{font-size:11px;color:var(--sub);text-align:center;pointer-events:none}
+.foto-ico{font-size:24px;pointer-events:none}
+.foto-dl{display:none;width:100%;margin-top:6px}
+.foto-dl a{display:block;text-align:center;background:var(--azul);color:#fff;padding:5px;border-radius:6px;font-size:11px;font-weight:700;text-decoration:none}
+
+/* RIGHT PANEL */
+.rpanel{display:flex;flex-direction:column;gap:0;background:#fff;border-radius:11px;border:1px solid var(--borda);overflow:hidden}
+
+/* MES INPUTS */
+.mes-section{padding:12px 14px;border-bottom:1px solid var(--borda)}
+.mes-section-lbl{font-size:10px;font-weight:800;color:var(--sub);text-transform:uppercase;letter-spacing:.3px;margin-bottom:8px}
+.meses-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.mi label{display:block;font-size:10px;font-weight:700;color:var(--sub);text-transform:uppercase;text-align:center;margin-bottom:2px}
+.mi input{width:100%;padding:5px 3px;border-radius:6px;border:1.5px solid var(--borda);font-size:12px;font-weight:700;text-align:center;font-family:inherit;color:var(--texto);transition:border .15s}
+.mi input:focus{outline:none;border-color:var(--azul)}
+.mi input:disabled{background:var(--cinza);color:#bbb;cursor:not-allowed}
+
+/* TABELA MESES */
+.tbl-section{padding:12px 14px;border-bottom:1px solid var(--borda)}
+.tbl-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.tbl-hdr span{font-size:10px;font-weight:800;color:var(--sub);text-transform:uppercase;letter-spacing:.3px}
+.mes-tbl{width:100%;border-collapse:collapse;font-size:13px}
+.mes-tbl th{background:var(--azul);color:#fff;padding:7px 10px;text-align:left;font-size:12px;font-weight:800;font-family:'Segoe UI',Arial,sans-serif}
+.mes-tbl td{padding:6px 10px;border-bottom:1px solid var(--borda);font-family:'Segoe UI',Arial,sans-serif;font-size:13px}
+.mes-tbl tr:last-child td{border-bottom:none}
+.mes-tbl tfoot td{background:#eef2ff;font-weight:800;color:var(--azul);font-size:12px;font-family:'Segoe UI',Arial,sans-serif}
+.stt-ok{color:var(--verde);font-weight:800}
+.stt-nd{color:#bbb}
+
+/* CHART SECTION */
+.chart-section{padding:12px 14px;border-bottom:1px solid var(--borda)}
+.chart-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.chart-lbl{font-size:10px;font-weight:800;color:var(--sub);text-transform:uppercase;letter-spacing:.3px}
+.chart-wrap{position:relative;height:190px}
+
+/* EXTRAS */
+.extras{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--borda)}
+@media(max-width:600px){.extras{grid-template-columns:1fr}}
+.extra{padding:11px 14px;border-right:1px solid var(--borda)}
+.extra:last-child{border-right:none}
+.extra label{display:block;font-size:10px;font-weight:800;color:var(--sub);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
+.extra textarea{width:100%;padding:6px 8px;border-radius:6px;border:1.5px solid var(--borda);font-size:12px;font-family:inherit;resize:vertical;min-height:58px;color:var(--texto);transition:border .15s}
+.extra textarea:focus{outline:none;border-color:var(--azul)}
+
+/* SISTEMAS TABLE (Full Control) */
+.sys-tbl{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+.sys-tbl th{background:#f8faff;color:var(--azul);padding:6px 10px;font-size:11px;font-weight:800;border-bottom:2px solid var(--borda);text-align:left}
+.sys-tbl td{padding:5px 8px;border-bottom:1px solid var(--borda)}
+.sys-tbl tr:last-child td{border-bottom:none}
+.sys-tbl input{width:100%;border:none;font-size:12px;font-family:inherit;background:transparent;color:var(--texto)}
+.sys-tbl input:focus{outline:none}
+.btn-add-sys{background:var(--azul);color:#fff;border:none;border-radius:6px;padding:5px 12px;font-size:11px;font-weight:800;cursor:pointer;margin-top:6px}
+.btn-rm-sys{background:none;border:none;color:var(--vm);cursor:pointer;font-size:14px;padding:2px 5px}
+
+/* KR2 */
+.kr2-tbl{width:100%;border-collapse:collapse;font-size:12px}
+.kr2-tbl th{background:var(--azul);color:#fff;padding:8px 12px;text-align:left;font-size:11px;font-weight:800}
+.kr2-tbl td{padding:7px 10px;border-bottom:1px solid var(--borda);vertical-align:middle}
+.kr2-tbl tr:nth-child(even) td{background:#f8faff}
+.kr2-tbl tr:last-child td{border-bottom:none}
+.kr2-tbl input,.kr2-tbl select{border:none;font-size:12px;font-family:inherit;background:transparent;color:var(--texto);width:100%}
+.st-ap{display:inline-block;background:#dcfce7;color:#166534;padding:2px 9px;border-radius:20px;font-size:10px;font-weight:800}
+.st-pend{display:inline-block;background:#fef9c3;color:#854d0e;padding:2px 9px;border-radius:20px;font-size:10px;font-weight:800}
+.kr2-add{display:grid;grid-template-columns:2fr 1.4fr 1fr 1fr 1fr 1.4fr auto;gap:6px;padding:10px 12px;background:var(--cinza);border-top:1px solid var(--borda);align-items:center}
+.kr2-add input,.kr2-add select{padding:6px 9px;border-radius:6px;border:1.5px solid var(--borda);font-size:12px;font-family:inherit;background:#fff;width:100%}
+.btn-add{background:var(--azul);color:#fff;border:none;border-radius:6px;padding:6px 14px;font-size:12px;font-weight:800;cursor:pointer}
+.btn-rm{background:none;border:none;color:var(--vm);cursor:pointer;font-size:14px;padding:2px 5px}
+
+/* TOAST */
+.toast{position:fixed;bottom:22px;right:22px;background:#1e293b;color:#fff;padding:9px 16px;border-radius:8px;font-size:12px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .3s;z-index:999}
+.toast.show{opacity:1}
+
+/* SAVING RESUMO CHARTS */
+.resumo-charts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+@media(max-width:680px){.resumo-charts{grid-template-columns:1fr}}
+.resumo-chart-card{background:#fff;border-radius:11px;border:1px solid var(--borda);padding:14px}
+.resumo-chart-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.resumo-chart-lbl{font-size:11px;font-weight:800;color:var(--azul)}
+.resumo-chart-wrap{position:relative;height:170px}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-top">
+    <div class="hdr-left">
+      <div class="dots"><span></span><span></span><span></span></div>
+      <div class="logo">gogroup</div>
+      <div class="hpill">OKRs de Automações · Ciclo 2026.1</div>
+    </div>
+    <div class="hdr-right">
+      <button class="btn btn-save" onclick="saveAll()">💾 Salvar arquivo</button>
+      <button class="btn btn-ghost" onclick="window.print()">⎙ Imprimir</button>
+    </div>
+  </div>
+  <div class="nav" id="nav"></div>
+</div>
+
+<div class="main" id="main"></div>
+<div class="toast" id="toast">✓ Progresso salvo!</div>
+
+<script>
+/* ═══════════════════════════════════════════════
+   CONSTANTES
+═══════════════════════════════════════════════ */
+const MESES = ['Jan','Fev','Mar','Abr','Mai','Jun'];
+const EMPRESAS = ['Gocase','Gobeaute','Gogroup'];
+const AREAS = [
+  'Engenharia de Dados','Analytics','Business Intelligence (BI)',
+  'IA & Machine Learning','RPA & Automação','Governança de Dados',
+  'Arquitetura de Dados','DataOps & MLOps','Qualidade de Dados',
+];
+
+// Cor única por projeto
+const PROJ_COLORS = {
+  bot_fat:   '#2659a5',
+  mon_col:   '#16a34a',
+  fretes:    '#d97706',
+  gti:       '#7c3aed',
+  fullctrl:  '#db2777',
+  jornada:   '#0891b2',
+};
+
+/* ═══════════════════════════════════════════════
+   DEFINIÇÃO DOS PROJETOS
+═══════════════════════════════════════════════ */
+const PROJETOS = [
+  {
+    id:'bot_fat', kr:'KR1',
+    nome:'BOT de Faturamento',
+    desc:'Agente Playwright para faturamento automático – Ápice',
+    devIdx:1, empresa:'Gocase', area:'Transportes',
+    charts:[
+      { key:'faturas', label:'Faturas processadas automaticamente', unidade:'un' },
+      { key:'saving',  label:'Saving gerado (R$)', unidade:'R$', computed:true },
+    ],
+    mesCampos:[
+      { key:'faturas', label:'Qtd faturas processadas', unidade:'un', placeholder:'0' },
+      { key:'horas',   label:'Horas economizadas no mês', unidade:'h', placeholder:'0' },
+    ],
+    camposFixos:[
+      { key:'cargo',   label:'Cargo da função substituída', placeholder:'Ex: Assistente Financeiro', tipo:'text' },
+      { key:'custo_h', label:'Custo/hora (R$)', placeholder:'0,00', tipo:'number' },
+    ],
+    savingFormula: (d, fx) => (parseFloat(d.horas)||0) * (parseFloat(fx.custo_h)||0),
+  },
+  {
+    id:'mon_col', kr:'KR1',
+    nome:'Monitoramento Coletado × Processado',
+    desc:'Controle automático de divergências coletado vs processado',
+    devIdx:2, empresa:'Gocase', area:'Transportes',
+    charts:[
+      { key:'horas_mon', label:'Horas de monitoramento na semana', unidade:'h/sem' },
+      { key:'saving',    label:'Saving gerado (R$)', unidade:'R$', computed:true },
+    ],
+    mesCampos:[
+      { key:'horas_mon', label:'Horas de monitoramento/semana', unidade:'h/sem', placeholder:'0' },
+      { key:'horas',     label:'Horas economizadas no mês', unidade:'h', placeholder:'0' },
+    ],
+    camposFixos:[
+      { key:'cargo',   label:'Cargo da função substituída', placeholder:'Ex: Analista de Transportes', tipo:'text' },
+      { key:'custo_h', label:'Custo/hora (R$)', placeholder:'0,00', tipo:'number' },
+    ],
+    savingFormula: (d, fx) => (parseFloat(d.horas)||0) * (parseFloat(fx.custo_h)||0),
+  },
+  {
+    id:'fretes', kr:'KR1',
+    nome:'FreteSelect – Cotação B2B',
+    desc:'Python + N8N para cotação automática de 100% das transportadoras',
+    devIdx:3, empresa:'Gocase', area:'Transportes',
+    charts:[
+      { key:'saving', label:'Saving por economia de frete (R$)', unidade:'R$', computed:true },
+    ],
+    mesCampos:[
+      { key:'qtd_pedidos', label:'Quantidade de pedidos no mês', unidade:'un', placeholder:'0' },
+    ],
+    camposFixos:[
+      { key:'valor_kg',  label:'Custo médio economizado por kg (R$/kg)', placeholder:'0,00', tipo:'number' },
+      { key:'criterio',  label:'Critério de cálculo', placeholder:'Ex: peso médio por pedido (kg)', tipo:'text' },
+    ],
+    savingFormula: (d, fx) => (parseFloat(d.qtd_pedidos)||0) * (parseFloat(fx.valor_kg)||0),
+  },
+  {
+    id:'gti', kr:'KR1',
+    nome:'GTI – Painel Integrado',
+    desc:'Painel integrado de informações de transportes',
+    devIdx:4, empresa:'Gocase', area:'Ciência de Dados',
+    charts:[
+      { key:'saving', label:'Saving gerado (R$)', unidade:'R$', computed:true },
+    ],
+    mesCampos:[
+      { key:'horas', label:'Horas economizadas no mês', unidade:'h', placeholder:'0' },
+    ],
+    camposFixos:[
+      { key:'cargo',   label:'Cargo da função substituída', placeholder:'Ex: Analista de Dados', tipo:'text' },
+      { key:'custo_h', label:'Custo/hora (R$)', placeholder:'0,00', tipo:'number' },
+    ],
+    savingFormula: (d, fx) => (parseFloat(d.horas)||0) * (parseFloat(fx.custo_h)||0),
+  },
+  {
+    id:'fullctrl', kr:'KR1',
+    nome:'Full Control – Validação de Faturas',
+    desc:'Economia homem-hora + projeção de ganho com substituição de sistemas',
+    devIdx:5, empresa:'Gocase', area:'Transportes',
+    charts:[
+      { key:'saving_hh',  label:'Saving Homem-Hora (R$)', unidade:'R$', computed:true },
+      { key:'saving_sys', label:'Projeção de Ganho – Substituição de Sistemas (R$)', unidade:'R$', computed:true },
+    ],
+    mesCampos:[
+      { key:'horas', label:'Horas economizadas no mês', unidade:'h', placeholder:'0' },
+    ],
+    camposFixos:[
+      { key:'cargo',   label:'Cargo da função substituída', placeholder:'Ex: Analista de Operações', tipo:'text' },
+      { key:'custo_h', label:'Custo/hora (R$)', placeholder:'0,00', tipo:'number' },
+    ],
+    savingFormula: (d, fx) => (parseFloat(d.horas)||0) * (parseFloat(fx.custo_h)||0),
+    hasSistemas: true,
+  },
+  {
+    id:'jornada', kr:'KR1',
+    nome:'Jornada Inbound',
+    desc:'Economia em horas de trabalho e projeção de ganho',
+    devIdx:5, empresa:'Gocase', area:'Transportes',
+    charts:[
+      { key:'horas',       label:'Horas economizadas no mês', unidade:'h' },
+      { key:'saving_proj', label:'Projeção de Ganho (R$)', unidade:'R$', computed:true },
+    ],
+    mesCampos:[
+      { key:'horas',    label:'Horas economizadas no mês', unidade:'h', placeholder:'0' },
+      { key:'proj_val', label:'Projeção de Ganho (R$)', unidade:'R$', placeholder:'0,00' },
+    ],
+    camposFixos:[
+      { key:'cargo',   label:'Cargo da função substituída', placeholder:'Ex: Operador Inbound', tipo:'text' },
+      { key:'custo_h', label:'Custo/hora (R$)', placeholder:'0,00', tipo:'number' },
+    ],
+    savingFormula: (d, fx) => (parseFloat(d.horas)||0) * (parseFloat(fx.custo_h)||0),
+  },
+];
+
+/* ═══════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════ */
+let ST = { obs_geral:'', kr2_rows:[
+  {nome:'Data Bot IP',area:'RPA & Automação',empresa:'Gogroup',saving:'223,2',status:'Aprovada',obs:'-'},
+  {nome:'Estabilizador de Dados BI',area:'RPA & Automação',empresa:'Gobeaute',saving:'669,6',status:'Aprovada',obs:'-'},
+  {nome:'Auditor de SLA',area:'RPA & Automação',empresa:'Gocase',saving:'229,15',status:'Aprovada',obs:'-'},
+  {nome:'Portal de Download Automático de Bases do B2B',area:'RPA & Automação',empresa:'Gobeaute',saving:'579,02',status:'Aprovada',obs:'-'},
+  {nome:'Gestão de Tarefas Inteligente',area:'Governança de Dados',empresa:'Gogroup',saving:'3350',status:'Aprovada',obs:'-'},
+  {nome:'Automação de Processamento de Romaneios de Expedição',area:'RPA & Automação',empresa:'Gogroup',saving:'851,6',status:'Aprovada',obs:'-'},
+  {nome:'CX Transporte BI',area:'Governança de Dados',empresa:'Gogroup',saving:'2107,71',status:'Aprovada',obs:'-'},
+  {nome:'Coletado X Processado',area:'Governança de Dados',empresa:'Gogroup',saving:'1069,5',status:'Aprovada',obs:'-'},
+  {nome:'FreteSelect',area:'RPA & Automação',empresa:'Gobeaute',saving:'27845',status:'Pendente',obs:'-'},
+  {nome:'Visão alerta integrações divergente Shopify x Intelipost GB',area:'RPA & Automação',empresa:'Gobeaute',saving:'500',status:'Pendente',obs:'-'},
+] };
+PROJETOS.forEach(p => {
+  const mesData = {};
+  MESES.forEach((_, i) => {
+    mesData[i] = {};
+    p.mesCampos.forEach(c => { mesData[i][c.key] = ''; });
+  });
+  const fixedData = {};
+  (p.camposFixos||[]).forEach(c => { fixedData[c.key] = ''; });
+  ST[p.id] = {
+    mesData, fixedData,
+    racional:'', proximos:'', obs_kelly:'',
+    ferramentas:'', fotos:[],
+    empresa: p.empresa, area: p.area,
+    sistemas: [],
+  };
+});
+
+/* ═══════════════════════════════════════════════
+   PERSIST
+═══════════════════════════════════════════════ */
+function collectAllState() {
+  PROJETOS.forEach(p => {
+    const s = ST[p.id];
+    MESES.forEach((_, i) => {
+      p.mesCampos.forEach(c => {
+        const el = document.getElementById(`inp_${p.id}_${i}_${c.key}`);
+        if (el && !el.disabled) s.mesData[i][c.key] = el.value;
+      });
+    });
+    (p.camposFixos||[]).forEach(c => {
+      const el = document.getElementById(`fix_${p.id}_${c.key}`);
+      if (el) s.fixedData[c.key] = el.value;
+    });
+    ['racional','proximos','obs_kelly','ferramentas'].forEach(k => {
+      const el = document.getElementById(`${k}_${p.id}`);
+      if (el) s[k] = el.value;
+    });
+    ['empresa','area'].forEach(k => {
+      const el = document.getElementById(`${k}_${p.id}`);
+      if (el) s[k] = el.value;
+    });
+    if (p.hasSistemas) s.sistemas = collectSistemas(p.id);
+  });
+  const og = document.getElementById('obs_geral');
+  if (og) ST.obs_geral = og.value;
+  const kr2obs = document.getElementById('obs_kelly_kr2');
+  if (kr2obs) ST.obs_kelly_kr2 = kr2obs.value;
+  ST.kr2_rows = collectKR2();
+}
+
+function saveAll() {
+  collectAllState();
+  try {
+    localStorage.setItem('okr26_v5', JSON.stringify(ST));
+    showToast('✓ Salvo! Dados preservados neste navegador.');
+  } catch(e) {
+    showToast('Erro ao salvar: ' + e.message);
+  }
+}
+
+function loadData() {
+  try {
+    const d = JSON.parse(localStorage.getItem('okr26_v5') || '{}');
+    if (!d || !Object.keys(d).length) return;
+    if (d.obs_geral !== undefined) ST.obs_geral = d.obs_geral;
+    if (d.kr2_rows?.length) ST.kr2_rows = d.kr2_rows;
+    PROJETOS.forEach(p => {
+      if (d[p.id]) Object.assign(ST[p.id], d[p.id]);
+    });
+  } catch(e){}
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ═══════════════════════════════════════════════
+   CÁLCULOS
+═══════════════════════════════════════════════ */
+function getSaving(p, mesIdx) {
+  const s = ST[p.id];
+  const d = s.mesData[mesIdx] || {};
+  const fx = s.fixedData || {};
+  if (mesIdx < p.devIdx) return null;
+  const numericMes = p.mesCampos.filter(c => c.tipo !== 'text');
+  const allEmpty = numericMes.every(c => !d[c.key]);
+  const sisSaving = p.hasSistemas ? getSistemaSaving(p.id) : 0;
+  if (allEmpty && sisSaving === 0) return null;
+  const hhSaving = allEmpty ? 0 : p.savingFormula(d, fx);
+  return hhSaving + sisSaving;
+}
+
+function getSistemaSaving(pid) {
+  const s = ST[pid];
+  if (!s.sistemas || !s.sistemas.length) return 0;
+  return s.sistemas.reduce((acc, row) => acc + (parseFloat(row.valor) || 0), 0);
+}
+
+function getHorasEcon(p, mesIdx) {
+  const d = (ST[p.id].mesData[mesIdx] || {});
+  if (mesIdx < p.devIdx) return null;
+  if ('horas' in d && d.horas !== '') return parseFloat(d.horas) || 0;
+  return null;
+}
+
+/* ═══════════════════════════════════════════════
+   CHARTS
+═══════════════════════════════════════════════ */
+const CHARTS = {};
+
+function renderChart(cid, data, label, unidade, color) {
+  const cvs = document.getElementById('cvs_' + cid);
+  if (!cvs) return;
+  if (CHARTS[cid]) CHARTS[cid].destroy();
+  const labels = MESES.map(m => m + '/26');
+  CHARTS[cid] = new Chart(cvs, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        label,
+        data,
+        backgroundColor: data.map(v => v !== null ? color : 'rgba(0,0,0,0)'),
+        borderWidth: 0,
+        borderRadius: 5,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => ctx.parsed.y !== null ? `${formatVal(ctx.parsed.y, unidade)}` : '—' } }
+      },
+      scales: {
+        x: { grid:{display:false}, ticks:{font:{size:12,family:"'Segoe UI',Arial,sans-serif",weight:'600'},color:'#475569',autoSkip:false,maxRotation:0} },
+        y: { grid:{color:'rgba(0,0,0,0.05)'}, ticks:{font:{size:12,family:"'Segoe UI',Arial,sans-serif"},color:'#475569',callback: v => formatVal(v,unidade)}, beginAtZero:true }
+      },
+      layout: { padding: { top: 26 } },
+      animation: { duration:350 },
+    },
+    plugins: [{
+      id:'lbl_'+cid,
+      afterDatasetsDraw(chart) {
+        const {ctx} = chart;
+        chart.data.datasets[0].data.forEach((v,i) => {
+          if (v === null || v === 0) return;
+          const meta = chart.getDatasetMeta(0);
+          const bar = meta.data[i];
+          ctx.save();
+          ctx.font = 'bold 11px Segoe UI, Arial, sans-serif';
+          ctx.fillStyle = '#1e293b';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(formatVal(v, unidade), bar.x, bar.y - 4);
+          ctx.restore();
+        });
+      }
+    }]
+  });
+}
+
+function formatVal(v, unidade) {
+  if (v === null || v === undefined) return '—';
+  const n = parseFloat(v);
+  if (isNaN(n)) return '—';
+  if (unidade === 'R$') return `R$${n >= 1000 ? (n/1000).toFixed(1)+'k' : n.toFixed(0)}`;
+  if (unidade === '%') return `${n.toFixed(1)}%`;
+  if (unidade === 'h' || unidade === 'h/sem') return `${n.toFixed(1)}h`;
+  return `${n % 1 === 0 ? n : n.toFixed(1)}`;
+}
+
+function downloadChart(cid) {
+  const cvs = document.getElementById('cvs_' + cid);
+  if (!cvs) return;
+  const a = document.createElement('a');
+  a.download = `grafico_${cid}.png`;
+  a.href = cvs.toDataURL('image/png');
+  a.click();
+}
+
+/* ═══════════════════════════════════════════════
+   TABLE DOWNLOAD
+═══════════════════════════════════════════════ */
+function downloadTable(tid) {
+  const tbl = document.getElementById(tid);
+  if (!tbl) { showToast('Tabela não encontrada'); return; }
+
+  // captura título da seção acima da tabela
+  const section = tbl.closest('.card,.tbl-section');
+  const titleEl = section?.querySelector('.card-hdr h2,.tbl-hdr span');
+  const title = titleEl?.innerText || tid;
+
+  // clona tabela
+  const clone = tbl.cloneNode(true);
+
+  // substitui inputs e selects pelo texto
+  clone.querySelectorAll('input,select,textarea').forEach(el => {
+    const span = document.createElement('span');
+    span.textContent = el.value || '';
+    el.replaceWith(span);
+  });
+
+  // preserva badges de status (remove onclick/cursor)
+  clone.querySelectorAll('[onclick*="toggleKR2Status"]').forEach(badge => {
+    badge.removeAttribute('onclick');
+    badge.removeAttribute('title');
+    badge.style.cursor = 'default';
+  });
+
+  // remove coluna de ação (✕)
+  clone.querySelectorAll('tr').forEach(tr => {
+    tr.querySelectorAll('button').forEach(b => b.closest('td,th')?.remove());
+  });
+
+  const html = `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>${title}</title>
+<style>
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #eef0f4; padding: 32px; color: #1e293b; }
+  .wrap { max-width: 900px; margin: 0 auto; }
+  .hdr { background: #2659a5; border-bottom: 4px solid #d7d900; border-radius: 12px 12px 0 0; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; }
+  .hdr h1 { color: #fff; font-size: 15px; font-weight: 800; margin: 0; }
+  .hdr .pill { background: #d7d900; color: #1a3f7a; font-size: 11px; font-weight: 800; padding: 3px 12px; border-radius: 20px; }
+  .logo { color: #fff; font-size: 13px; font-weight: 900; letter-spacing: -.3px; margin-top: 4px; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 0 0 12px 12px; overflow: hidden; }
+  thead tr th { background: #2659a5; color: #fff; padding: 10px 14px; text-align: left; font-size: 12px; font-weight: 800; font-family: 'Segoe UI', Arial, sans-serif; }
+  tbody tr:nth-child(even) td { background: #f8faff; }
+  tbody tr:last-child td { border-bottom: none; }
+  td { padding: 9px 14px; border-bottom: 1px solid #e2e8f0; font-size: 13px; font-family: 'Segoe UI', Arial, sans-serif; vertical-align: middle; }
+  tfoot td { background: #eef2ff !important; font-weight: 800; color: #2659a5; font-size: 12px; }
+  .footer { margin-top: 16px; font-size: 11px; color: #94a3b8; text-align: right; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr">
+    <div>
+      <h1>${title}</h1>
+      <div class="logo">gogroup</div>
+    </div>
+    <span class="pill">OKRs de Automações · Ciclo 2026.1</span>
+  </div>
+  <table>${clone.innerHTML}</table>
+  <div class="footer">Gerado em ${new Date().toLocaleString('pt-BR')} · gogroup</div>
+</div>
+</body>
+</html>`;
+
+  const blob = new Blob([html], {type:'text/html;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `${tid}_${new Date().toISOString().slice(0,10)}.html`;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+/* ═══════════════════════════════════════════════
+   FOTO / MÍDIA — múltiplas + remoção
+═══════════════════════════════════════════════ */
+function onFoto(pid, input) {
+  const files = input.files;
+  if (!files || !files.length) return;
+  const s = ST[pid];
+  if (!s.fotos) s.fotos = [];
+  let remaining = files.length;
+  [...files].forEach(file => {
+    const r = new FileReader();
+    r.onload = e => {
+      s.fotos.push({ data: e.target.result, nome: file.name, tipo: file.type });
+      remaining--;
+      if (remaining === 0) renderFotos(pid);
+    };
+    r.readAsDataURL(file);
+  });
+  input.value = ''; // reset so same file can be re-added
+}
+
+function removeFoto(pid, idx) {
+  const s = ST[pid];
+  if (!s.fotos) return;
+  s.fotos.splice(idx, 1);
+  renderFotos(pid);
+}
+
+function renderFotos(pid) {
+  const s = ST[pid];
+  const fotos = s.fotos || [];
+  const grid = document.getElementById('fotos_grid_' + pid);
+  const ph   = document.getElementById('foto_ph_'   + pid);
+  if (!grid) return;
+  if (ph) ph.style.display = fotos.length ? 'none' : 'flex';
+  grid.innerHTML = fotos.map((f, i) => {
+    const isVideo = f.tipo && f.tipo.startsWith('video');
+    const media = isVideo
+      ? `<video src="${f.data}" controls style="width:100%;height:110px;object-fit:cover;border-radius:7px 7px 0 0;display:block"></video>`
+      : `<img src="${f.data}" alt="${f.nome}" style="width:100%;height:110px;object-fit:cover;border-radius:7px 7px 0 0;display:block">`;
+    return `<div style="background:#fff;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;position:relative">
+      ${media}
+      <div style="padding:5px 7px;display:flex;align-items:center;justify-content:space-between;gap:4px">
+        <span style="font-size:10px;color:#64748b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1" title="${f.nome}">${f.nome}</span>
+        <div style="display:flex;gap:4px;flex-shrink:0">
+          <a href="${f.data}" download="${f.nome}" style="background:#2659a5;color:#fff;padding:3px 7px;border-radius:5px;font-size:10px;font-weight:700;text-decoration:none">↓</a>
+          <button onclick="removeFoto('${pid}',${i})" style="background:#fee2e2;border:none;color:#dc2626;padding:3px 7px;border-radius:5px;font-size:10px;font-weight:700;cursor:pointer">✕</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ═══════════════════════════════════════════════
+   SISTEMAS (Full Control)
+═══════════════════════════════════════════════ */
+function collectSistemas(pid) {
+  const rows = [];
+  document.querySelectorAll(`#sys_tbody_${pid} tr`).forEach(tr => {
+    const inps = tr.querySelectorAll('input');
+    if (inps.length >= 2) rows.push({ nome: inps[0].value, valor: inps[1].value });
+  });
+  return rows;
+}
+
+function addSistema(pid) {
+  const nomeEl = document.getElementById(`sys_inp_nome_${pid}`);
+  const valEl  = document.getElementById(`sys_inp_val_${pid}`);
+  const nome = (nomeEl?.value||'').trim();
+  if (!nome) return;
+  const val = valEl?.value || '0';
+  if (!ST[pid]) return;
+  if (!ST[pid].sistemas) ST[pid].sistemas = [];
+  ST[pid].sistemas.push({nome, valor:val});
+  if (nomeEl) nomeEl.value = '';
+  if (valEl)  valEl.value  = '';
+  renderSistemas(pid);
+  refreshProjCharts(pid);
+}
+
+function removeSistema(pid, idx) {
+  if (ST[pid]?.sistemas) ST[pid].sistemas.splice(idx,1);
+  renderSistemas(pid);
+  refreshProjCharts(pid);
+}
+
+function renderSistemas(pid) {
+  const tbody = document.getElementById(`sys_tbody_${pid}`);
+  if (!tbody) return;
+  const rows = ST[pid]?.sistemas || [];
+  tbody.innerHTML = rows.map((r,i) => `
+    <tr>
+      <td><input value="${r.nome}" placeholder="Nome do sistema" oninput="ST['${pid}'].sistemas[${i}].nome=this.value"></td>
+      <td><input type="number" value="${r.valor}" placeholder="0.00" style="text-align:right" oninput="ST['${pid}'].sistemas[${i}].valor=this.value;refreshProjCharts('${pid}')"></td>
+      <td><button class="btn-rm-sys" onclick="removeSistema('${pid}',${i})">✕</button></td>
+    </tr>`).join('');
+  const total = rows.reduce((a,r) => a+(parseFloat(r.valor)||0),0);
+  const totEl = document.getElementById(`sys_total_${pid}`);
+  if (totEl) totEl.textContent = `R$ ${total.toLocaleString('pt-BR', {minimumFractionDigits:2})}`;
+}
+
+/* ═══════════════════════════════════════════════
+   REFRESH CHARTS DE PROJETO
+═══════════════════════════════════════════════ */
+function refreshProjCharts(pid) {
+  const p = PROJETOS.find(x => x.id === pid);
+  if (!p) return;
+  const color = PROJ_COLORS[pid] || '#2659a5';
+  const s = ST[pid];
+
+  p.charts.forEach(ch => {
+    const data = MESES.map((_, i) => {
+      if (i < p.devIdx) return null;
+      const d = s.mesData[i] || {};
+      if (ch.key === 'saving') {
+        return getSaving(p, i);
+      }
+      if (ch.key === 'saving_hh') {
+        return getSaving(p, i);
+      }
+      if (ch.key === 'saving_sys') {
+        // projeção de ganho por substituição: soma dos sistemas por mês (flat)
+        const total = getSistemaSaving(pid);
+        // mostra o total em qualquer mês com dado
+        const hasData = Object.values(d).some(v => v !== '');
+        return hasData ? total : null;
+      }
+      if (ch.key === 'saving_proj') {
+        return d.proj_val !== '' ? parseFloat(d.proj_val)||null : null;
+      }
+      const v = d[ch.key];
+      return v !== '' && v !== undefined ? parseFloat(v)||null : null;
+    });
+    renderChart(`${pid}_${ch.key}`, data, ch.label, ch.unidade, color);
+  });
+
+  // update acumulado saving
+  const savingsArr = MESES.map((_,i) => getSaving(p,i)).filter(v => v !== null);
+  const totalSav = savingsArr.reduce((a,b)=>a+b,0);
+  const acumEl = document.getElementById(`acum_${pid}`);
+  if (acumEl) acumEl.textContent = totalSav > 0 ? `R$ ${totalSav.toLocaleString('pt-BR',{minimumFractionDigits:0})}` : '—';
+  const acumSubEl = document.getElementById(`acum_sub_${pid}`);
+  if (acumSubEl) acumSubEl.textContent = `${savingsArr.length} meses com dado`;
+
+  // update tabela
+  updateTblMes(p);
+  updateResumo();
+}
+
+function updateTblMes(p) {
+  const s = ST[p.id];
+  const tbody = document.getElementById(`tbl_body_${p.id}`);
+  if (!tbody) return;
+  let totalSav = 0;
+  let totalH = 0;
+  tbody.innerHTML = MESES.map((m,i) => {
+    if (i < p.devIdx) return `<tr><td style="color:#bbb;font-family:'Segoe UI',Arial,sans-serif">${m}/26</td><td colspan="2" style="color:#bbb;text-align:right">—</td></tr>`;
+    const sav = getSaving(p, i);
+    const h = getHorasEcon(p, i);
+    if (sav !== null) totalSav += sav;
+    if (h !== null) totalH += h;
+    const savTxt = sav !== null ? `R$ ${sav.toLocaleString('pt-BR',{minimumFractionDigits:0})}` : '—';
+    const motivo = s.mesData[i]?.motivo || '';
+    const hasDat = sav !== null;
+    return `<tr>
+      <td style="font-family:'Segoe UI',Arial,sans-serif;font-weight:600;color:${hasDat?'var(--texto)':'#bbb'}">${m}/26</td>
+      <td style="text-align:right;font-weight:700;color:${hasDat?'var(--verde)':'#bbb'}">${savTxt}</td>
+      <td><input type="text" value="${motivo}" placeholder="motivo…"
+        style="border:none;width:100%;font-size:12px;font-family:'Segoe UI',Arial,sans-serif;color:var(--sub);background:transparent"
+        oninput="if(!ST['${p.id}'].mesData[${i}])ST['${p.id}'].mesData[${i}]={};ST['${p.id}'].mesData[${i}].motivo=this.value"></td>
+    </tr>`;
+  }).join('');
+  const tfoot = document.getElementById(`tbl_foot_${p.id}`);
+  if (tfoot) tfoot.textContent = `Saving acum.: R$ ${totalSav.toLocaleString('pt-BR',{minimumFractionDigits:0})} | ${totalH.toFixed(1)}h`;
+}
+
+/* ═══════════════════════════════════════════════
+   INPUT HANDLER
+═══════════════════════════════════════════════ */
+function onInput(pid, mesIdx, key, val) {
+  const s = ST[pid];
+  if (!s.mesData[mesIdx]) s.mesData[mesIdx] = {};
+  s.mesData[mesIdx][key] = val;
+  refreshProjCharts(pid);
+}
+
+/* ═══════════════════════════════════════════════
+   UPDATE RESUMO
+═══════════════════════════════════════════════ */
+function updateResumo() {
+  // Saving total mensal R$ (soma dos savings mais recentes de cada proj)
+  let totalSavMes = 0;
+  let totalHMes = 0;
+  PROJETOS.forEach(p => {
+    // pega o saving do último mês com dado
+    for (let i = 5; i >= p.devIdx; i--) {
+      const sv = getSaving(p, i);
+      if (sv !== null) { totalSavMes += sv; break; }
+    }
+    for (let i = 5; i >= p.devIdx; i--) {
+      const h = getHorasEcon(p, i);
+      if (h !== null) { totalHMes += h; break; }
+    }
+  });
+
+  const svEl = document.getElementById('sv-total');
+  if (svEl) svEl.textContent = totalSavMes > 0 ? `R$ ${totalSavMes.toLocaleString('pt-BR',{minimumFractionDigits:0})}` : '—';
+  const hEl = document.getElementById('sv-horas');
+  if (hEl) hEl.textContent = totalHMes > 0 ? `${totalHMes.toFixed(1)}h` : '—';
+  const docEl = document.getElementById('sv-doc');
+  if (docEl) docEl.textContent = ST.kr2_rows.length;
+
+  // Rebuild timeline
+  const tlGrid = document.getElementById('tl-grid');
+  if (tlGrid) {
+    tlGrid.innerHTML = MESES.map((m, mi) => {
+      const projs = PROJETOS.filter(p => p.devIdx === mi);
+      if (!projs.length) return `<div class="tl-col"><div class="tl-mes">${m}/26</div><div class="tl-empty">—</div></div>`;
+      const items = projs.map(p => {
+        const s = ST[p.id];
+        const empKey = (s.empresa||p.empresa).toLowerCase().replace(/\s/g,'');
+        const ec = s.economia_edit || '';
+        return `<div class="tl-item">
+          <div class="tl-nome">${p.nome}</div>
+          <span class="tl-tag tag-${empKey}">${s.empresa||p.empresa}</span>
+          <span class="tl-tag tag-area">${s.area||p.area}</span>
+          ${ec ? `<div class="tl-saving">${ec}</div>` : ''}
+        </div>`;
+      }).join('');
+      return `<div class="tl-col"><div class="tl-mes">${m}/26</div>${items}</div>`;
+    }).join('');
+  }
+
+  // Gráfico saving mensal (soma de todos por mês)
+  const savingPorMes = MESES.map((_, mi) => {
+    let tot = 0; let hasAny = false;
+    PROJETOS.forEach(p => {
+      if (mi < p.devIdx) return;
+      const sv = getSaving(p, mi);
+      if (sv !== null) { tot += sv; hasAny = true; }
+    });
+    return hasAny ? tot : null;
+  });
+  const horasPorMes = MESES.map((_, mi) => {
+    let tot = 0; let hasAny = false;
+    PROJETOS.forEach(p => {
+      if (mi < p.devIdx) return;
+      const h = getHorasEcon(p, mi);
+      if (h !== null) { tot += h; hasAny = true; }
+    });
+    return hasAny ? tot : null;
+  });
+  renderChart('resumo_saving', savingPorMes, 'Saving total R$', 'R$', '#2659a5');
+  renderChart('resumo_horas', horasPorMes, 'Horas economizadas', 'h', '#16a34a');
+}
+
+/* ═══════════════════════════════════════════════
+   KR2
+═══════════════════════════════════════════════ */
+function collectKR2() {
+  document.querySelectorAll('.kr2-row').forEach((tr, i) => {
+    if (!ST.kr2_rows[i]) return;
+    const nome = tr.querySelector('.kr2-nome')?.value;
+    const area = tr.querySelector('.kr2-area')?.value;
+    const emp  = tr.querySelector('.kr2-emp')?.value;
+    const sav  = tr.querySelector('.kr2-saving')?.value;
+    const obs  = tr.querySelector('.kr2-obs')?.value;
+    if (nome !== undefined) ST.kr2_rows[i].nome    = nome;
+    if (area !== undefined) ST.kr2_rows[i].area    = area;
+    if (emp  !== undefined) ST.kr2_rows[i].empresa = emp;
+    if (sav  !== undefined) ST.kr2_rows[i].saving  = sav;
+    if (obs  !== undefined) ST.kr2_rows[i].obs     = obs;
+  });
+  return ST.kr2_rows;
+}
+
+function toggleKR2Status(i) {
+  ST.kr2_rows[i].status = ST.kr2_rows[i].status === 'Aprovada' ? 'Pendente' : 'Aprovada';
+  renderKR2Table();
+}
+
+function renderKR2Table() {
+  const tbody = document.getElementById('kr2-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = ST.kr2_rows.map((r, i) => {
+    const isAp = r.status === 'Aprovada';
+    const badgeStyle = isAp
+      ? 'background:#dcfce7;color:#166534;border:1.5px solid #86efac'
+      : 'background:#fef9c3;color:#854d0e;border:1.5px solid #fde68a';
+    return `<tr class="kr2-row">
+      <td><input class="kr2-nome" value="${r.nome||''}" placeholder="Nome da automação" style="font-weight:700;color:var(--azul);border:none;width:100%;font-family:inherit;background:transparent"></td>
+      <td><select class="kr2-area" style="border:none;font-size:12px;font-family:inherit;background:transparent;width:100%">${AREAS.map(a=>`<option ${r.area===a?'selected':''}>${a}</option>`).join('')}</select></td>
+      <td><select class="kr2-emp" style="border:none;font-size:12px;font-family:inherit;background:transparent;width:100%">${EMPRESAS.map(e=>`<option ${r.empresa===e?'selected':''}>${e}</option>`).join('')}</select></td>
+      <td><input class="kr2-saving" value="${r.saving||''}" placeholder="—" style="color:var(--verde);font-weight:700;border:none;width:100%;font-family:inherit;background:transparent"></td>
+      <td>
+        <span onclick="toggleKR2Status(${i})" title="Clique para alternar"
+          style="display:inline-block;padding:3px 12px;border-radius:20px;font-size:11px;font-weight:800;cursor:pointer;user-select:none;${badgeStyle}">
+          ${isAp ? 'Aprovada' : 'Pendente'}
+        </span>
+      </td>
+      <td><input class="kr2-obs" value="${r.obs||''}" placeholder="—" style="border:none;width:100%;font-family:inherit;background:transparent;font-size:12px"></td>
+      <td><button class="btn-rm" onclick="removeKR2(${i})">✕</button></td>
+    </tr>`;
+  }).join('');
+  const cnt = document.getElementById('kr2-count');
+  if (cnt) cnt.textContent = `${ST.kr2_rows.length} registro${ST.kr2_rows.length!==1?'s':''}`;
+  const docEl = document.getElementById('sv-doc');
+  if (docEl) docEl.textContent = ST.kr2_rows.length;
+}
+
+function addKR2Row() {
+  const nome = document.getElementById('kr2-inp-nome')?.value.trim();
+  if (!nome) return;
+  ST.kr2_rows.push({
+    nome,
+    area:    document.getElementById('kr2-inp-area')?.value||'',
+    empresa: document.getElementById('kr2-inp-emp')?.value||'',
+    saving:  document.getElementById('kr2-inp-saving')?.value||'',
+    status:  document.getElementById('kr2-inp-status')?.value||'Pendente',
+    obs:     document.getElementById('kr2-inp-obs')?.value||'',
+  });
+  ['kr2-inp-nome','kr2-inp-saving','kr2-inp-obs'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.value = '';
+  });
+  renderKR2Table();
+}
+
+function removeKR2(i) { ST.kr2_rows.splice(i,1); renderKR2Table(); }
+
+/* ═══════════════════════════════════════════════
+   BUILD HTML – RESUMO
+═══════════════════════════════════════════════ */
+function buildResumo() {
+  return `<div class="pg on" id="pg-resumo">
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-lbl">Projetos no ciclo</div><div class="stat-val">${PROJETOS.length}</div><div class="stat-sub">KR1 + KR2</div></div>
+    <div class="stat-card"><div class="stat-lbl">Saving mensal gerado</div><div class="stat-val" id="sv-total" style="font-size:18px;color:var(--verde)">—</div><div class="stat-sub">último mês com dado</div></div>
+    <div class="stat-card"><div class="stat-lbl">Horas economizadas/mês</div><div class="stat-val" id="sv-horas" style="font-size:18px;color:#7c3aed">—</div><div class="stat-sub">último mês com dado</div></div>
+    <div class="stat-card"><div class="stat-lbl">Submetidas ao time RPA</div><div class="stat-val" id="sv-doc">0</div><div class="stat-sub">automações documentadas</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr"><h2>Automações desenvolvidas por mês</h2><span class="card-pill">Jan – Jun / 2026</span></div>
+    <div class="card-body" style="padding:12px"><div class="tl-grid" id="tl-grid"></div></div>
+  </div>
+
+  <div class="resumo-charts">
+    <div class="resumo-chart-card">
+      <div class="resumo-chart-top">
+        <span class="resumo-chart-lbl">💰 Saving gerado por mês (R$)</span>
+        <button class="btn-sm" onclick="downloadChart('resumo_saving')">↓ Gráfico</button>
+      </div>
+      <div class="resumo-chart-wrap"><canvas id="cvs_resumo_saving" role="img" aria-label="Saving mensal R$">Saving mensal</canvas></div>
+    </div>
+    <div class="resumo-chart-card">
+      <div class="resumo-chart-top">
+        <span class="resumo-chart-lbl">⏱ Horas economizadas por mês</span>
+        <button class="btn-sm" onclick="downloadChart('resumo_horas')">↓ Gráfico</button>
+      </div>
+      <div class="resumo-chart-wrap"><canvas id="cvs_resumo_horas" role="img" aria-label="Horas economizadas mensais">Horas mensais</canvas></div>
+    </div>
+  </div>
+
+  <div class="obs-box">
+    <div class="obs-lbl">📝 Observação para Kelly</div>
+    <textarea id="obs_geral" placeholder="Contexto geral do ciclo, destaques, pontos de atenção para a Kelly..." rows="3">${ST.obs_geral||''}</textarea>
+  </div>
+</div>`;
+}
+
+/* ═══════════════════════════════════════════════
+   BUILD HTML – PROJETO
+═══════════════════════════════════════════════ */
+function buildProjeto(p) {
+  const s = ST[p.id];
+  const color = PROJ_COLORS[p.id] || '#2659a5';
+
+  // campos fixos — perguntados só uma vez
+  const fixedHTML = (p.camposFixos||[]).length ? `
+    <div class="mes-section" style="background:#f8faff">
+      <div class="mes-section-lbl" style="color:var(--azul)">Dados fixos — preencher uma vez</div>
+      <div style="display:grid;grid-template-columns:${(p.camposFixos||[]).length === 1 ? '1fr' : p.camposFixos.every(c=>c.tipo==='number'||c.tipo==='text') && p.camposFixos.length===2 ? '1fr 1fr' : '1fr 1fr'};gap:8px">
+        ${(p.camposFixos||[]).map(c => `
+          <div style="${c.tipo==='text' && (p.camposFixos||[]).length > 1 ? '' : ''}">
+            <div style="font-size:10px;font-weight:800;color:var(--sub);text-transform:uppercase;letter-spacing:.3px;margin-bottom:3px">${c.label}</div>
+            <input type="${c.tipo||'text'}" id="fix_${p.id}_${c.key}"
+              value="${s.fixedData?.[c.key]||''}"
+              placeholder="${c.placeholder}"
+              step="any"
+              style="width:100%;padding:6px 9px;border-radius:6px;border:1.5px solid var(--borda);font-size:13px;font-family:'Segoe UI',Arial,sans-serif;color:var(--texto)"
+              oninput="ST['${p.id}'].fixedData['${c.key}']=this.value;refreshProjCharts('${p.id}')">
+          </div>`).join('')}
+      </div>
+    </div>` : '';
+
+  // inputs mensais
+  const mesInputsHTML = p.mesCampos.map(c => {
+    const inputs = MESES.map((m, i) => {
+      const dis = i < p.devIdx ? 'disabled' : '';
+      const val = s.mesData[i]?.[c.key] ?? '';
+      return `<div class="mi">
+        <label>${m}/26</label>
+        <input type="number" step="any" id="inp_${p.id}_${i}_${c.key}" ${dis}
+          value="${val}" placeholder="${dis ? '—' : c.placeholder}"
+          oninput="onInput('${p.id}',${i},'${c.key}',this.value)">
+      </div>`;
+    }).join('');
+    return `<div class="mes-section">
+      <div class="mes-section-lbl">${c.label} (${c.unidade})</div>
+      <div class="meses-grid">${inputs}</div>
+    </div>`;
+  }).join('');
+
+  const tblRows = MESES.map((m,i) => {
+    if (i < p.devIdx) return `<tr><td style="color:#bbb;font-family:'Segoe UI',Arial,sans-serif">${m}/26</td><td colspan="2" style="color:#bbb;text-align:right">—</td></tr>`;
+    return `<tr><td style="font-family:'Segoe UI',Arial,sans-serif">${m}/26</td><td style="text-align:right;font-weight:700;color:#bbb">—</td><td style="color:#bbb;font-size:11px">—</td></tr>`;
+  }).join('');
+
+  // charts HTML
+  const chartsHTML = p.charts.map(ch => `
+    <div class="chart-section">
+      <div class="chart-top">
+        <span class="chart-lbl">${ch.label}</span>
+        <button class="btn-sm" onclick="downloadChart('${p.id}_${ch.key}')">↓ Gráfico</button>
+      </div>
+      <div class="chart-wrap"><canvas id="cvs_${p.id}_${ch.key}" role="img" aria-label="${ch.label} – ${p.nome}">${ch.label}</canvas></div>
+    </div>`).join('');
+
+  // sistemas (Full Control)
+  const sistemasHTML = p.hasSistemas ? `
+    <div class="mes-section">
+      <div class="mes-section-lbl">Sistemas a substituir e ganho projetado</div>
+      <table class="sys-tbl">
+        <thead><tr><th>Sistema</th><th>Valor economizado (R$)</th><th></th></tr></thead>
+        <tbody id="sys_tbody_${p.id}"></tbody>
+      </table>
+      <div style="display:flex;gap:7px;margin-top:7px;flex-wrap:wrap">
+        <input type="text" id="sys_inp_nome_${p.id}" placeholder="Nome do sistema" style="flex:2;padding:5px 8px;border-radius:6px;border:1.5px solid var(--borda);font-size:12px;font-family:inherit">
+        <input type="number" id="sys_inp_val_${p.id}" placeholder="R$ valor/mês" style="flex:1;padding:5px 8px;border-radius:6px;border:1.5px solid var(--borda);font-size:12px;font-family:inherit">
+        <button class="btn-add-sys" onclick="addSistema('${p.id}')">+ Adicionar sistema</button>
+      </div>
+      <div style="font-size:12px;color:var(--verde);font-weight:800;margin-top:8px">Total projetado: <span id="sys_total_${p.id}">R$ 0,00</span></div>
+    </div>` : '';
+
+  return `<div class="pg" id="pg-${p.id}">
+  <div class="proj-hdr">
+    <div>
+      <div class="kr-badge">${p.kr}</div>
+      <div class="proj-title">${p.nome}</div>
+      <div class="proj-sub">${p.desc} · Lançado em <strong>${MESES[p.devIdx]}/26</strong></div>
+    </div>
+    <div class="proj-acum">
+      <div class="proj-acum-lbl">Saving acumulado</div>
+      <div class="proj-acum-val" id="acum_${p.id}">—</div>
+      <div class="proj-acum-sub" id="acum_sub_${p.id}">0 meses com dado</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="ctx">
+      <div class="ctx-head">Contexto do Projeto</div>
+
+      <div class="fld"><label>Mês de lançamento</label><div class="fld-static">${MESES[p.devIdx]}/26</div></div>
+
+      <div class="fld"><label>Empresa</label>
+        <select id="empresa_${p.id}" onchange="ST['${p.id}'].empresa=this.value;updateResumo()">
+          ${EMPRESAS.map(e=>`<option ${s.empresa===e?'selected':''}>${e}</option>`).join('')}
+        </select>
+      </div>
+      <div class="fld"><label>Área</label>
+        <select id="area_${p.id}" onchange="ST['${p.id}'].area=this.value;updateResumo()">
+          ${AREAS.map(a=>`<option ${s.area===a?'selected':''}>${a}</option>`).join('')}
+        </select>
+      </div>
+      <div class="fld"><label>Objetivo</label>
+        <textarea id="objetivo_${p.id}" rows="3" placeholder="Objetivo da automação...">${s.objetivo||p.desc}</textarea>
+      </div>
+      <div class="fld"><label>Ferramentas utilizadas</label>
+        <input type="text" id="ferramentas_${p.id}" value="${s.ferramentas||''}" placeholder="Ex: Python, N8N, Playwright...">
+      </div>
+
+      <div class="fld">
+        <label>📷 Fotos / Vídeos de evidência</label>
+        <div class="foto-box" id="foto_box_${p.id}" style="min-height:70px">
+          <input type="file" accept="image/*,video/*" multiple onchange="onFoto('${p.id}',this)">
+          <div class="foto-ph" id="foto_ph_${p.id}" style="display:flex;flex-direction:column;align-items:center;gap:4px">
+            <div class="foto-ico">🖼️</div>
+            <div>Clique para adicionar<br><span style="font-size:10px;color:#94a3b8">Múltiplos arquivos permitidos</span></div>
+          </div>
+        </div>
+        <div id="fotos_grid_${p.id}" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:8px"></div>
+      </div>
+    </div>
+
+    <div class="rpanel">
+      <div style="padding:12px 14px;border-bottom:1px solid var(--borda);display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:12px;font-weight:800;color:var(--azul)">Acompanhamento de Resultados</span>
+        <div style="width:12px;height:12px;border-radius:50%;background:${color}"></div>
+      </div>
+
+      ${fixedHTML}
+      ${mesInputsHTML}
+      ${sistemasHTML}
+
+      <div class="tbl-section">
+        <div class="tbl-hdr">
+          <span>Saving mensal</span>
+          <button class="btn-sm" onclick="downloadTable('tbl_${p.id}')">↓ Baixar tabela</button>
+        </div>
+        <table class="mes-tbl" id="tbl_${p.id}">
+          <thead><tr><th>Mês</th><th>Saving (R$)</th><th>Motivo</th></tr></thead>
+          <tbody id="tbl_body_${p.id}">${tblRows}</tbody>
+          <tfoot><tr><td colspan="3" id="tbl_foot_${p.id}">Saving acum.: — | 0h</td></tr></tfoot>
+        </table>
+      </div>
+
+      ${chartsHTML}
+
+      <div class="extras">
+        <div class="extra">
+          <label>📝 Racional / Justificativa</label>
+          <textarea id="racional_${p.id}" placeholder="Explique o resultado e contexto...">${s.racional||''}</textarea>
+        </div>
+        <div class="extra">
+          <label>🚀 Próximos Passos</label>
+          <textarea id="proximos_${p.id}" placeholder="O que está planejado?">${s.proximos||''}</textarea>
+        </div>
+      </div>
+
+      <div class="obs-box" style="margin:0;border-radius:0;border-left:none;border-right:none;border-bottom:none">
+        <div class="obs-lbl">📝 Observação para Kelly</div>
+        <textarea id="obs_kelly_${p.id}" placeholder="Comentário direto para a Kelly sobre este projeto..." rows="2">${s.obs_kelly||''}</textarea>
+      </div>
+    </div>
+  </div>
+</div>`;
+}
+
+/* ═══════════════════════════════════════════════
+   BUILD HTML – KR2
+═══════════════════════════════════════════════ */
+function buildKR2() {
+  return `<div class="pg" id="pg-kr2">
+  <div style="margin-bottom:16px">
+    <div class="kr-badge">KR2</div>
+    <div class="proj-title" style="margin-top:5px">Inventário IA/RPA – Documentação Oficial</div>
+    <div class="proj-sub">Inventariar e documentar 100% dos agentes/automação IA/RPA até Abr/26 na plataforma oficial</div>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr">
+      <h2>Automações submetidas ao time de RPA</h2>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span class="card-pill" id="kr2-count">0 registros</span>
+        <button class="btn-sm" style="background:rgba(255,255,255,.15);color:#fff" onclick="downloadTable('kr2-tbl')">↓ Baixar tabela</button>
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="kr2-tbl" id="kr2-tbl">
+        <thead>
+          <tr>
+            <th style="min-width:180px;width:22%">Automação</th>
+            <th style="width:16%">Área</th>
+            <th style="width:11%">Empresa</th>
+            <th style="width:11%">Saving estimado</th>
+            <th style="width:11%">Status RPA</th>
+            <th style="width:16%">Observação</th>
+            <th style="width:36px"></th>
+          </tr>
+        </thead>
+        <tbody id="kr2-tbody"></tbody>
+      </table>
+    </div>
+    <div class="kr2-add">
+      <input type="text" id="kr2-inp-nome" placeholder="Nome da automação">
+      <select id="kr2-inp-area">${AREAS.map(a=>`<option>${a}</option>`).join('')}</select>
+      <select id="kr2-inp-emp">${EMPRESAS.map(e=>`<option>${e}</option>`).join('')}</select>
+      <input type="text" id="kr2-inp-saving" placeholder="Saving (R$)">
+      <select id="kr2-inp-status"><option>Pendente</option><option>Aprovada</option></select>
+      <input type="text" id="kr2-inp-obs" placeholder="Observação">
+      <button class="btn-add" onclick="addKR2Row()">+ Add</button>
+    </div>
+  </div>
+
+  <div class="obs-box">
+    <div class="obs-lbl">📝 Observação para Kelly – KR2</div>
+    <textarea id="obs_kelly_kr2" placeholder="Comentários para a Kelly sobre o inventário RPA..." rows="2"></textarea>
+  </div>
+</div>`;
+}
+
+/* ═══════════════════════════════════════════════
+   NAVEGAÇÃO
+═══════════════════════════════════════════════ */
+function showPage(id) {
+  document.querySelectorAll('.ntab').forEach(b => b.classList.toggle('on', b.dataset.pg === id));
+  document.querySelectorAll('.pg').forEach(p => p.classList.toggle('on', p.id === 'pg-' + id));
+  if (id === 'resumo') { updateResumo(); }
+  else if (id === 'kr2') { renderKR2Table(); }
+  else {
+    const p = PROJETOS.find(x => x.id === id);
+    if (p) { setTimeout(() => { refreshProjCharts(p.id); if (p.hasSistemas) renderSistemas(p.id); }, 60); }
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════ */
+function init() {
+  loadData();
+  const nav = document.getElementById('nav');
+  const main = document.getElementById('main');
+
+  const tabs = [
+    { id:'resumo', label:'📊 Visão Geral' },
+    ...PROJETOS.map(p => ({ id:p.id, label:`${p.kr} · ${p.nome.length>22?p.nome.substring(0,22)+'…':p.nome}` })),
+    { id:'kr2', label:'KR2 · Inventário RPA' },
+  ];
+  tabs.forEach((t,i) => {
+    const b = document.createElement('button');
+    b.className = 'ntab' + (i===0?' on':'');
+    b.textContent = t.label;
+    b.dataset.pg = t.id;
+    b.onclick = () => showPage(t.id);
+    nav.appendChild(b);
+  });
+
+  main.innerHTML = buildResumo() + PROJETOS.map(buildProjeto).join('') + buildKR2();
+
+  // restaura fixedData
+  PROJETOS.forEach(p => {
+    (p.camposFixos||[]).forEach(c => {
+      const el = document.getElementById(`fix_${p.id}_${c.key}`);
+      if (el && ST[p.id]?.fixedData?.[c.key] !== undefined) el.value = ST[p.id].fixedData[c.key];
+    });
+  });
+
+  // restaura fotos
+  PROJETOS.forEach(p => {
+    const s = ST[p.id];
+    if (!s.fotos) s.fotos = s.foto ? [{ data: s.foto, nome: s.fotoNome||'evidencia', tipo: s.fotoTipo||'image/png' }] : [];
+    renderFotos(p.id);
+  });
+
+  // restaura sistemas
+  PROJETOS.filter(p => p.hasSistemas).forEach(p => renderSistemas(p.id));
+
+  renderKR2Table();
+  updateResumo();
+  setTimeout(() => PROJETOS.forEach(p => refreshProjCharts(p.id)), 200);
+
+}
+setInterval(saveAll, 30000);
+init();
+</script>
+</body>
+</html>
