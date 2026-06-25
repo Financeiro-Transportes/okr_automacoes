@@ -408,26 +408,115 @@ function collectAllState() {
   ST.kr2_rows = collectKR2();
 }
 
+/* ═══════════════════════════════════════════════
+   CONFIG JSONBIN — cole sua API key e BIN ID aqui
+═══════════════════════════════════════════════ */
+const JSONBIN_KEY  = '$2a$10$wOr9Li5vu1rDvp0vNRjsWO7Ib7h6/XMCRY1y4AbyatanEaN4L7B4m';   // ex: $2a$10$...
+const JSONBIN_BIN  = '6a3cab50f5f4af5e292caa0b';    // ex: 6660a1...
+const JSONBIN_URL  = `https://api.jsonbin.io/v3/b/${JSONBIN_BIN}`;
+
 function saveAll() {
   collectAllState();
-  try {
-    localStorage.setItem('okr26_v5', JSON.stringify(ST));
-    showToast('✓ Salvo! Dados preservados neste navegador.');
-  } catch(e) {
-    showToast('Erro ao salvar: ' + e.message);
+
+  // Salva localmente como backup imediato
+  try { localStorage.setItem('okr26_v5', JSON.stringify(ST)); } catch(e){}
+
+  // Salva na nuvem (JSONBin)
+  if (JSONBIN_KEY === 'COLE_SUA_API_KEY_AQUI') {
+    showToast('⚠️ Configure a API key do JSONBin primeiro!');
+    return;
   }
+
+  showToast('💾 Salvando na nuvem...');
+  fetch(JSONBIN_URL, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Master-Key': JSONBIN_KEY,
+      'X-Bin-Versioning': 'false',
+    },
+    body: JSON.stringify(ST),
+  })
+  .then(r => r.json())
+  .then(() => showToast('✓ Salvo na nuvem! Todos verão os dados atualizados.'))
+  .catch(() => showToast('⚠️ Erro na nuvem — salvo localmente.'));
 }
 
 function loadData() {
+  if (JSONBIN_KEY !== 'COLE_SUA_API_KEY_AQUI') {
+    fetch(JSONBIN_URL + '/latest', {
+      headers: { 'X-Master-Key': JSONBIN_KEY }
+    })
+    .then(r => r.json())
+    .then(json => {
+      const d = json.record;
+      if (d && Object.keys(d).length) applyState(d);
+      buildAndRestoreLocal();
+      showToast('✓ Dados carregados da nuvem!');
+    })
+    .catch(() => {
+      loadLocal();
+      buildAndRestoreLocal();
+    });
+  } else {
+    loadLocal();
+    buildAndRestoreLocal();
+  }
+}
+
+function loadLocal() {
   try {
     const d = JSON.parse(localStorage.getItem('okr26_v5') || '{}');
     if (!d || !Object.keys(d).length) return;
-    if (d.obs_geral !== undefined) ST.obs_geral = d.obs_geral;
-    if (d.kr2_rows?.length) ST.kr2_rows = d.kr2_rows;
-    PROJETOS.forEach(p => {
-      if (d[p.id]) Object.assign(ST[p.id], d[p.id]);
-    });
+    applyState(d);
   } catch(e){}
+}
+
+function applyState(d) {
+  if (d.obs_geral !== undefined) ST.obs_geral = d.obs_geral;
+  if (d.kr2_rows?.length) ST.kr2_rows = d.kr2_rows;
+  if (d.obs_kelly_kr2) ST.obs_kelly_kr2 = d.obs_kelly_kr2;
+  PROJETOS.forEach(p => {
+    if (d[p.id]) Object.assign(ST[p.id], d[p.id]);
+  });
+}
+
+function restoreUI() {
+  PROJETOS.forEach(p => {
+    const s = ST[p.id];
+    // inputs mensais
+    MESES.forEach((_, i) => {
+      p.mesCampos.forEach(c => {
+        const el = document.getElementById(`inp_${p.id}_${i}_${c.key}`);
+        if (el && !el.disabled && s.mesData?.[i]?.[c.key] !== undefined)
+          el.value = s.mesData[i][c.key];
+      });
+    });
+    // campos fixos
+    (p.camposFixos||[]).forEach(c => {
+      const el = document.getElementById(`fix_${p.id}_${c.key}`);
+      if (el && s.fixedData?.[c.key] !== undefined) el.value = s.fixedData[c.key];
+    });
+    // textareas
+    ['racional','proximos','obs_kelly','ferramentas'].forEach(k => {
+      const el = document.getElementById(`${k}_${p.id}`);
+      if (el && s[k] !== undefined) el.value = s[k];
+    });
+    ['empresa','area'].forEach(k => {
+      const el = document.getElementById(`${k}_${p.id}`);
+      if (el && s[k]) el.value = s[k];
+    });
+    // fotos
+    if (!s.fotos) s.fotos = [];
+    renderFotos(p.id);
+    // sistemas
+    if (p.hasSistemas) renderSistemas(p.id);
+  });
+  // obs geral
+  const og = document.getElementById('obs_geral');
+  if (og) og.value = ST.obs_geral || '';
+  const kr2obs = document.getElementById('obs_kelly_kr2');
+  if (kr2obs && ST.obs_kelly_kr2) kr2obs.value = ST.obs_kelly_kr2;
 }
 
 function showToast(msg) {
@@ -1230,7 +1319,6 @@ function showPage(id) {
    INIT
 ═══════════════════════════════════════════════ */
 function init() {
-  loadData();
   const nav = document.getElementById('nav');
   const main = document.getElementById('main');
 
@@ -1250,28 +1338,16 @@ function init() {
 
   main.innerHTML = buildResumo() + PROJETOS.map(buildProjeto).join('') + buildKR2();
 
-  // restaura fixedData
-  PROJETOS.forEach(p => {
-    (p.camposFixos||[]).forEach(c => {
-      const el = document.getElementById(`fix_${p.id}_${c.key}`);
-      if (el && ST[p.id]?.fixedData?.[c.key] !== undefined) el.value = ST[p.id].fixedData[c.key];
-    });
-  });
+  // loadData vai buscar da nuvem e fazer restoreUI() quando chegar
+  loadData();
+}
 
-  // restaura fotos
-  PROJETOS.forEach(p => {
-    const s = ST[p.id];
-    if (!s.fotos) s.fotos = s.foto ? [{ data: s.foto, nome: s.fotoNome||'evidencia', tipo: s.fotoTipo||'image/png' }] : [];
-    renderFotos(p.id);
-  });
-
-  // restaura sistemas
+function buildAndRestoreLocal() {
+  restoreUI();
   PROJETOS.filter(p => p.hasSistemas).forEach(p => renderSistemas(p.id));
-
   renderKR2Table();
   updateResumo();
   setTimeout(() => PROJETOS.forEach(p => refreshProjCharts(p.id)), 200);
-
 }
 setInterval(saveAll, 30000);
 init();
